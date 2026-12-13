@@ -1,6 +1,8 @@
 # Dynamic Trees – SRTG
 
-Local development build 0.1.0 for Minecraft 1.21.1 on NeoForge 21.1.268. Install SRTG 1.0.1 and Dynamic Trees 1.7.2 on both sides.
+Development build 0.1.1 for Minecraft 1.21.1 on NeoForge 21.1.268. Install SRTG 1.0.1 and Dynamic Trees 1.7.2 on both sides.
+
+Sable Trees 0.6.0 is a compile dependency and optional at runtime. The notch integration uses the original branch stored by Sable Trees. To inspect baked geometry and textures, run `./gradlew runClient -Pintegration -PcutClient` inside the Nix shell with a display and Sable 2.0.6 available.
 
 Adds Dynamic Trees seeds, saplings, branches and foliage for 60 woody SRTG species. Saguaro stays unchanged. New SRTG chunks are checked for matching natural trees while loaded. Ambiguous trees are left in place. Use `/srtgtrees` as an operator to see session counts.
 
