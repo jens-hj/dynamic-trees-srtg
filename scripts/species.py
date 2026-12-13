@@ -36,7 +36,8 @@ for path in sorted(jar.namelist()):
     height=statistics.median(max(v['blocks'][1::4])+1 for v in variants)
     conifer=any(x in name for x in ('pine','spruce','fir','redwood','larch','deodar','sugi','cypress'))
     palm='palm' in name
-    save(f'{trees}/families/{name}',dict(common_species=key,common_leaves=key,primitive_log=log,max_branch_radius=8))
+    stripped='minecraft:stripped_'+family+'_log'
+    save(f'{trees}/families/{name}',dict(common_species=key,common_leaves=key,primitive_log=log,primitive_stripped_log=stripped,max_branch_radius=8))
     save(f'{trees}/leaves_properties/{name}',dict(primitive_leaves=leaf))
     spec=dict(family=key,leaves_properties=key,primitive_sapling='terraintool:'+name+'_sapling',
               signal_energy=float(max(5,min(48,height*1.25))),growth_rate=0.9,tapering=0.24 if conifer else 0.32,
@@ -54,6 +55,11 @@ for path in sorted(jar.namelist()):
     texture=json.loads(jar.read('assets/terraintool/models/'+models[0]['model'].split(':')[1]+'.json'))['textures']
     texture=texture.get('particle',next(iter(texture.values())))
     save(f'{assets}/models/block/{name}_branch',dict(loader='dynamictrees:branch',textures=dict(bark=bark,rings=bark+'_top')))
+    inside='minecraft:block/stripped_'+family+'_log'
+    save(f'{assets}/models/block/stripped_{name}_branch',dict(loader='dynamictrees:branch',textures=dict(bark=inside,rings=inside+'_top')))
+    save(f'{assets}/blockstates/stripped_{name}_branch',{'variants':{'':dict(model=ns+':block/stripped_'+name+'_branch')}})
+    save(f'{assets}/models/item/stripped_{name}_branch',dict(parent=inside))
+    save(f'{loot}/trees/branches/stripped_{name}',dict(type='minecraft:block',pools=[drop(stripped,'multiply_logs_count'),drop('minecraft:stick','multiply_sticks_count')]))
     save(f'{assets}/models/block/{name}_sapling',dict(parent='dynamictrees:block/smartmodel/sapling',render_type='minecraft:cutout_mipped',textures=dict(leaves=texture,log=bark)))
     for kind in ['branch','leaves','sapling']:
         save(f'{assets}/blockstates/{name}_{kind}',{'variants':{'':models if kind=='leaves' else dict(model=model+'_'+kind)}})

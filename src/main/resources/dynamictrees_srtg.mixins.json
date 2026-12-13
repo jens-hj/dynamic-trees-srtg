@@ -1,0 +1,9 @@
+{
+ "required": true,
+ "minVersion": "0.8",
+ "package": "dev.jensh.dynamictrees_srtg.mixin",
+ "compatibilityLevel": "JAVA_21",
+ "mixins": ["NotchShape"],
+ "client": ["NotchModel"],
+ "injectors": {"defaultRequire": 1}
+}

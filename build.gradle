@@ -9,6 +9,7 @@ repositories { mavenCentral() }
 def installedMods = providers.gradleProperty('installedMods').getOrElse(
     "${System.getProperty('user.home')}/.local/share/ModrinthApp/profiles/Engineering-1.21.0/mods")
 dependencies {
+    compileOnly fileTree(installedMods) { include 'sabletrees-neoforge-1.21.1-0.6.0.jar' }
     implementation fileTree(installedMods) {
         include 'dynamictrees-neoforge-1.21.1-1.7.2.jar'
         include 'srtg-1.0.1-1.21.1-neoforge.jar'
@@ -65,4 +66,12 @@ if (providers.gradleProperty('fullStack').isPresent()) {
         }
         runtimeOnly files('../streams-reflowing-srtg/build/libs/streams-reflowing-srtg-0.1.0.jar')
     }
+}
+if (providers.gradleProperty('cutClient').isPresent()) {
+    dependencies {
+        runtimeOnly fileTree(installedMods) {
+            include 'sable-neoforge-1.21.1-2.0.6.jar', 'sabletrees-neoforge-1.21.1-0.6.0.jar'
+        }
+    }
+    neoForge.runs.client.systemProperty 'srtg.checkNotch', 'true'
 }
