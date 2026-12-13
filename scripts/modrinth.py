@@ -20,7 +20,7 @@ def request(path, data=None, headers=None):
         return json.load(response)
 
 def verify(p):
-    if p.get('slug') != slug or p.get('requested_status') != 'unlisted' or p.get('status') not in ('draft','unlisted'):
+    if p.get('slug') != slug or p.get('requested_status') != 'unlisted' or p.get('status') not in ('draft','processing','unlisted'):
         sys.exit('Visibility or slug not confirmed. No upload allowed.')
     print(p['id'],p['status'],p['requested_status'])
 
