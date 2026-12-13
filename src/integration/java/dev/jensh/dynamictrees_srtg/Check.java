@@ -101,4 +101,26 @@ public class Check {
         net.minecraft.world.level.block.state.properties.Property<T> prop,String value) {
         return state.setValue(prop,prop.getValue(value).orElseThrow());
     }
+    @GameTest(template="empty")
+    public static void notch(GameTestHelper h) {
+        var world=h.getLevel();
+        var pos=h.absolutePos(new net.minecraft.core.BlockPos(4,4,4));
+        var registry=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        var oak=registry.get(net.minecraft.resources.ResourceLocation.parse("terraintool:oak_branch"));
+        var notch=registry.get(net.minecraft.resources.ResourceLocation.parse("sabletrees:notched_log"));
+        if(!notch.defaultBlockState().isAir()) world.setBlock(pos,notch.defaultBlockState(),2);
+        for(int i=1;i<=7;i++) {
+            var branch=property(oak.defaultBlockState(),oak.getStateDefinition().getProperty("thickness"),""+i);
+            h.assertTrue(BranchCut.timber(branch).is(net.minecraft.world.level.block.Blocks.OAK_LOG),"no end grain");
+            var shape=BranchCut.fit(net.minecraft.world.phys.shapes.Shapes.block(),BranchCut.scale(branch));
+            if(!notch.defaultBlockState().isAir()) {
+                var data=(com.snissac.sabletrees.block.OriginalBlockEntity)world.getBlockEntity(pos);
+                data.setOriginal(branch);
+                shape=world.getBlockState(pos).getShape(world,pos);
+                h.assertTrue(world.getBlockState(pos).getCollisionShape(world,pos).bounds().getXsize()==i/8.0,"collision "+i);
+            }
+            h.assertTrue(shape.bounds().getXsize()==i/8.0 && shape.bounds().getZsize()==i/8.0,"width "+i);
+        }
+        h.succeed();
+    }
 }
