@@ -1,0 +1,68 @@
+plugins {
+    id 'com.modrinth.minotaur' version '2.10.0' apply false
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+java { withSourcesJar(); toolchain.languageVersion = JavaLanguageVersion.of(21) }
+base { archivesName = 'dynamic-trees-srtg' }
+repositories { mavenCentral() }
+def installedMods = providers.gradleProperty('installedMods').getOrElse(
+    "${System.getProperty('user.home')}/.local/share/ModrinthApp/profiles/Engineering-1.21.0/mods")
+dependencies {
+    implementation fileTree(installedMods) {
+        include 'dynamictrees-neoforge-1.21.1-1.7.2.jar'
+        include 'srtg-1.0.1-1.21.1-neoforge.jar'
+    }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+neoForge {
+    version = '21.1.268'
+    mods { dynamictrees_srtg { sourceSet sourceSets.main } }
+    runs {
+        client { client() }
+        gameTestServer { type = 'gameTestServer'; systemProperty 'neoforge.enabledGameTestNamespaces', 'dynamictrees_srtg' }
+        server { server(); programArgument '--nogui' }
+    }
+}
+tasks.named('runClient') {
+    doFirst {
+        def options = file('run/options.txt')
+        options.parentFile.mkdirs()
+        def settings = ['soundCategory_master':'0.0', 'soundCategory_music':'0.0',
+            'onboardAccessibility':'false', 'narrator':'0', 'pauseOnLostFocus':'false']
+        def lines = options.exists() ? options.readLines().findAll { !settings.containsKey(it.split(':',2)[0]) } : []
+        options.text = (lines + settings.collect { k,v -> "${k}:${v}" }).join('\n') + '\n'
+    }
+}
+test { useJUnitPlatform() }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+}
+def generatedTrees = layout.buildDirectory.dir('generated/trees')
+tasks.register('generateTrees', Exec) {
+    def library = file(installedMods+'/srtg-1.0.1-1.21.1-neoforge.jar')
+    inputs.files('scripts/species.py',library)
+    outputs.dir(generatedTrees)
+    commandLine 'python','scripts/species.py',library,generatedTrees.get().asFile
+}
+sourceSets.main.resources.srcDir(generatedTrees)
+processResources.dependsOn generateTrees
+if (providers.gradleProperty('integration').isPresent()) {
+    sourceSets.main.java.srcDir 'src/integration/java'
+    sourceSets.main.resources.srcDir 'src/integration/resources'
+    tasks.jar.enabled = false
+    tasks.sourcesJar.enabled = false
+}
+if (providers.gradleProperty('release').isPresent()) apply from: 'publish.gradle'
+sourcesJar.dependsOn generateTrees
+if (providers.gradleProperty('fullStack').isPresent()) {
+    dependencies {
+        runtimeOnly fileTree(installedMods) {
+            include 'create-1.21.1-6.0.10.jar', 'StreamsReflowing-1.21.1-neoforge-2.17.5.jar', 'sprezfarview-1.2.0-1.21.1-neoforge.jar',
+                'sable-neoforge-1.21.1-2.0.6.jar', 'sabletrees*.jar', 'dominotrees-neoforge*.jar'
+        }
+        runtimeOnly files('../streams-reflowing-srtg/build/libs/streams-reflowing-srtg-0.1.0.jar')
+    }
+}

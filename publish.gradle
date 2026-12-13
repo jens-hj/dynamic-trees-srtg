@@ -1,0 +1,24 @@
+apply plugin: 'com.modrinth.minotaur'
+def releaseToken = providers.environmentVariable('MODRINTH_TOKEN').orElse(
+    providers.fileContents(layout.projectDirectory.file("${System.getProperty('user.home')}/.config/modrinth-token")).asText.map { it.trim() })
+modrinth {
+    debugMode = project.hasProperty("modrinthDryRun")
+    token = releaseToken
+    projectId = 'dynamic-trees-srtg'
+    versionNumber = project.version
+    versionType = 'alpha'
+    environment = 'client_and_server'
+    uploadFile = jar
+    gameVersions = ['1.21.1']
+    loaders = ['neoforge']
+    changelog = file('CHANGELOG.md').text.split('## '+java.util.regex.Pattern.quote(project.version.toString())+'\\s*',2)[1].split('\\n## ',2)[0].trim()
+    syncBodyFrom = file('docs/MODRINTH.md').text
+}
+tasks.register('verifyUnlisted', Exec) {
+    commandLine 'python','scripts/modrinth.py','--verify'
+}
+tasks.named('modrinth') {
+    dependsOn check
+    if (!project.hasProperty('modrinthDryRun')) dependsOn 'verifyUnlisted'
+    notCompatibleWithConfigurationCache('Minotaur accesses the project during upload')
+}
